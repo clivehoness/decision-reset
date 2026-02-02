@@ -1,0 +1,1482 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="1894.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;Recognition Flow&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>:root {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--bg-primary: #0f0f11;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--bg-secondary: #1a1a1e;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--bg-tertiary: #232329;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--text-primary: #f5f5f0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--text-secondary: #a0a0a0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--text-muted: #6b6b6b;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--accent: #7c8b7a;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--accent-hover: #8a9a88;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--border: rgba(255, 255, 255, 0.06);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--space-xs: 0.5rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--space-sm: 1rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--space-md: 1.5rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--space-lg: 2.5rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--space-xl: 4rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--text-base: 1.0625rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--text-lg: 1.25rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--text-xl: 1.5rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--text-2xl: 1.875rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--leading-relaxed: 1.6;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--transition-fast: 200ms cubic-bezier(0.4, 0, 0.2, 1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--max-width: 480px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--safe-bottom: env(safe-area-inset-bottom, 20px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>--safe-top: env(safe-area-inset-top, 0px);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>* {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>box-sizing: border-box;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>-webkit-tap-highlight-color: transparent;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>html {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-family: var(--font-sans);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>line-height: var(--leading-relaxed);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>-webkit-font-smoothing: antialiased;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>-moz-osx-font-smoothing: grayscale;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>min-height: 100vh;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>min-height: 100dvh;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>overflow-x: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.app {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>max-width: var(--max-width);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: 0 auto;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>min-height: 100vh;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-primary);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.screen-container {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>overflow: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.screen {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>inset: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>visibility: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translateX(20px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: opacity var(--transition-slow),<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>transform var(--transition-slow),</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>visibility var(--transition-slow);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding-top: calc(var(--safe-top) + var(--space-lg));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.screen.active {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>visibility: visible;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translateX(0);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.screen.exiting {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translateX(-20px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.screen-content {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding-bottom: var(--space-lg);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.heading-xl {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: var(--text-2xl);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>letter-spacing: -0.02em;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>line-height: 1.2;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.body-text {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: var(--text-base);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>line-height: var(--leading-relaxed);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.label {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 0.875rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>letter-spacing: 0.05em;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-muted);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: var(--space-sm);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 500;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Choice Card Component Styles */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-card {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all var(--transition-fast);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>gap: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-card:hover {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-tertiary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translateY(-1px);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-card:active {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: scale(0.99);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-card.selected {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-tertiary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-color: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: 0 0 0 1px var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-input {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-indicator {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 24px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 24px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 2px solid var(--text-muted);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex-shrink: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all var(--transition-fast);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-card.selected .choice-indicator {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-color: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-indicator::after {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>content: '';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: scale(0);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all var(--transition-fast);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-card.selected .choice-indicator::after {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: scale(1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-content {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-title {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: var(--text-lg);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 500;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 0.25rem;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-description {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 0.9375rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>line-height: 1.4;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.choice-list {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>gap: var(--space-sm);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: var(--space-lg) 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Binary Choice Component Styles */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.binary-choice {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: grid;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>grid-template-columns: 1fr 1fr;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>gap: var(--space-sm);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: var(--space-lg) 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.binary-option {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>text-align: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 500;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all var(--transition-fast);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>overflow: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.binary-option.selected {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-tertiary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: 0 2px 8px rgba(0,0,0,0.2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Primary Button Component Styles */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-primary {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--bg-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: var(--text-lg);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all var(--transition-fast);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>gap: var(--space-xs);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>overflow: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-primary:hover:not(:disabled) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translateY(-1px);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-primary:active:not(:disabled) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: translateY(0);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-primary:disabled {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0.3;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cursor: not-allowed;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Secondary Button Style */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-secondary {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: transparent;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: var(--text-base);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 500;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: all var(--transition-fast);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-top: var(--space-sm);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.btn-secondary:hover {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-color: var(--text-muted);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Screen Header Component Styles */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.screen-header {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.action-footer {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding-bottom: calc(var(--space-md) + var(--safe-bottom));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: linear-gradient(to top, var(--bg-primary) 80%, transparent);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-top: auto;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: sticky;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>bottom: 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Summary Card Component */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.summary-card {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: var(--space-lg);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: var(--space-lg) 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.summary-item {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.summary-item:last-child {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.summary-label {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 0.75rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>letter-spacing: 0.08em;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-muted);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-bottom: var(--space-xs);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.summary-value {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: var(--text-lg);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: 500;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>line-height: 1.4;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Info Card for Details Screen */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.info-card {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin-top: var(--space-lg);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: var(--space-md);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid var(--border);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.info-card p {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 0.9375rem;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: var(--text-secondary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>line-height: 1.6;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>/* Slider Component Styles */</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.slider-container {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: var(--space-xl) 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.range-slider {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-tertiary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 2px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>outline: none;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>-webkit-appearance: none;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: var(--space-lg) 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.range-slider::-webkit-slider-thumb {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>-webkit-appearance: none;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 28px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 28px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--text-primary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>box-shadow: 0 4px 12px rgba(0,0,0,0.4);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: transform var(--transition-fast);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.range-slider::-webkit-slider-thumb:active {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transform: scale(1.2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.progress-bar {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 2px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--bg-tertiary);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>left: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>right: 0;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>z-index: 100;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.progress-fill {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>height: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: var(--accent);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>width: 0%;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>transition: width var(--transition-slow);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.hidden {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: none !important;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>@keyframes fadeInUp {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>from {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>transform: translateY(10px);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>to {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>opacity: 1;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>transform: translateY(0);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.animate-in {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.delay-100 { animation-delay: 100ms; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.delay-200 { animation-delay: 200ms; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.delay-300 { animation-delay: 300ms; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div class="app"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="progress-bar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="progress-fill" id="progressBar"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="screen-container" id="screenContainer"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 01: RECOGNITION --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen active" data-step="1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="label"&gt;Step 1 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="heading-xl animate-in"&gt;Recognition&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text animate-in delay-100"&gt;Take a moment to notice your current inner state. What best describes how you feel right now?&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-list animate-in delay-200" role="radiogroup" aria-label="Current state recognition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card" data-value="mental_clutter"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="recognition_state" value="mental_clutter" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Mental clutter&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Racing thoughts, scattered focus, or information overload&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card" data-value="physical_tension"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="recognition_state" value="physical_tension" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Physical tension&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Tightness, restlessness, or discomfort in the body&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card" data-value="emotional_fog"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="recognition_state" value="emotional_fog" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Emotional fog&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Uncertainty, numbness, or difficulty identifying feelings&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card" data-value="relative_clarity"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="recognition_state" value="relative_clarity" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Relative clarity&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Calm, grounded, or open to insight&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-primary" id="btnStep1" disabled&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;polyline points="9,18 15,12 9,6"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 02: DETAILS --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="label"&gt;Step 2 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="heading-xl animate-in"&gt;Details&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- Content for Mental Clutter --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="content-mental-clutter" class="conditional-content animate-in delay-100 hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text"&gt;Your mind is carrying multiple competing priorities. Thoughts may be circling without resolution, creating a sense of mental congestion.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="info-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="label" style="margin-bottom: var(--space-xs);"&gt;Mental Clutter Response&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p&gt;When the mind is cluttered, it's often trying to solve too many problems simultaneously. This state benefits from externalization—getting thoughts out of your head and into a concrete format where they can be objectively reviewed.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- Content for Physical Tension --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="content-physical-tension" class="conditional-content animate-in delay-100 hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text"&gt;Your body is signaling stress through physical sensations. This somatic awareness is valuable data about your current capacity.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="info-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="label" style="margin-bottom: var(--space-xs);"&gt;Physical Tension Response&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p&gt;Physical tension often precedes mental burnout. Your body is requesting attention and care. Before making decisions, consider whether your physical state supports the energy required for the outcomes you're considering.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- Content for Emotional Fog --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="content-emotional-fog" class="conditional-content animate-in delay-100 hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text"&gt;Your emotional landscape is currently obscured. This is often a protective response or a sign of needed restoration.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="info-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="label" style="margin-bottom: var(--space-xs);"&gt;Emotional Fog Response&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p&gt;Emotional clarity cannot be forced. The fog may be indicating that you're avoiding a truth, or simply that you're depleted. Either way, gentleness is required here—pushing through fog often leads to regrettable decisions.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;!-- Content for Relative Clarity --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="content-relative-clarity" class="conditional-content animate-in delay-100 hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text"&gt;You have adequate inner space to proceed with discernment. This grounded state supports clear decision-making.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="info-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="label" style="margin-bottom: var(--space-xs);"&gt;Clarity Response&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p&gt;Clarity doesn't guarantee easy answers, but it provides a stable foundation from which to evaluate options. Use this state to name your priorities explicitly, knowing you're seeing the situation with minimal distortion.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-primary" id="btnStep2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;polyline points="9,18 15,12 9,6"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 03: CHOICE --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="label"&gt;Step 3 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="heading-xl animate-in"&gt;Choice&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text animate-in delay-100"&gt;Based on what you've noticed, which approach feels most appropriate right now?&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-list animate-in delay-200" role="radiogroup" aria-label="Detail choice selection"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card" data-value="action"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="detail_selection" value="action" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Take action&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Move forward with a specific step or decision&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card" data-value="reflect"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="detail_selection" value="reflect" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Reflect deeper&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Spend more time understanding the situation&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card" data-value="rest"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="detail_selection" value="rest" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Rest and restore&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Step back and allow recovery before proceeding&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-primary" id="btnStep3" disabled&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;polyline points="9,18 15,12 9,6"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 04: SUMMARY --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="label"&gt;Step 4 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="heading-xl animate-in"&gt;Summary&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text animate-in delay-100"&gt;Review your path before proceeding.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="summary-card animate-in delay-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="summary-item"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="summary-label"&gt;Initial State&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="summary-value" id="summary-recognition-choice"&gt;Not selected&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="summary-item"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="summary-label"&gt;Chosen Approach&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="summary-value" id="summary-detail-choice"&gt;Not selected&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p class="body-text animate-in delay-300" style="text-align: center; font-size: 0.9375rem; color: var(--text-muted); margin-top: var(--space-md);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>You can proceed to explore more details, or finish here.</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-primary" id="btnStep4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;polyline points="9,18 15,12 9,6"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-secondary" id="btnFinishEarly"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Finish</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 05: NAME DECISION --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="label"&gt;Step 5 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h1 class="heading-xl animate-in"&gt;Name the decision&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p class="body-text animate-in delay-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>What's the one thing you're stuck on right now?</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="choice-list animate-in delay-200" role="radiogroup" aria-label="Decision area"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="decision_area" value="work" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Work&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Projects, career moves, or responsibilities&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="decision_area" value="money" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Money&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Income, spending, or financial choices&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="decision_area" value="relationships" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Relationships&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;People, conversations, or boundaries&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="decision_area" value="health" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Health&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Body, energy, or habits&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="decision_area" value="other" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Something else&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Anything that doesn't fit the above&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="info-card animate-in delay-300"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="label" style="margin-bottom: var(--space-xs);"&gt;In your own words&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p class="body-text" style="margin-bottom: var(--space-sm);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Write one simple sentence that describes the decision or situation.</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input</p>
+<p class="p1"><span class="Apple-converted-space">                </span>id="decisionTextInput"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>type="text"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>maxlength="120"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>placeholder="The thing I'm stuck on is…"</p>
+<p class="p1"><span class="Apple-converted-space">                </span>style="width: 100%; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.9375rem;"</p>
+<p class="p1"><span class="Apple-converted-space">              </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="btn-primary" id="btnStep5" disabled&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;polyline points="9,18 15,12 9,6"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 06: MAKE IT SMALLER --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="label"&gt;Step 6 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;h1 class="heading-xl animate-in"&gt;Make it smaller&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;p class="body-text animate-in delay-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>You don't have to solve everything today. What's the smallest useful step right now?</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="choice-list animate-in delay-200" role="radiogroup" aria-label="Smallest next step"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="smallest_step" value="decide_later" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Decide later, on purpose&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Give yourself permission to revisit this at a clear time.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="smallest_step" value="gather_info" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Gather one piece of information&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Find one fact, perspective, or detail that would help.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="smallest_step" value="five_minute_action" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Take a 5-minute action&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Do a tiny version of what you're considering.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="smallest_step" value="ask_for_input" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Ask for input or support&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Involve someone you trust.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="radio" name="smallest_step" value="let_go" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-title"&gt;Let this go for now&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div class="choice-description"&gt;Consciously step away without forcing a resolution.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="btn-primary" id="btnStep6" disabled&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;polyline points="9,18 15,12 9,6"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 07: INTENT --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="7"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="label"&gt;Step 7 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="heading-xl animate-in"&gt;What brings you here today?&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text animate-in delay-100"&gt;Take a moment to notice your current state.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-list animate-in delay-200" role="radiogroup"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="intent" value="clarity" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Seeking clarity&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;I need to understand my situation better&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="intent" value="decision" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Making a decision&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;I'm facing a specific choice&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="intent" value="pause" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Simply pausing&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;I want to check in with myself&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-primary" id="btnStep7" disabled&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;polyline points="9,18 15,12 9,6"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 08: URGENCY --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="label"&gt;Step 8 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="heading-xl animate-in"&gt;Is this urgent?&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text animate-in delay-100"&gt;Notice if there's a time pressure causing tension.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="binary-choice animate-in delay-200" role="radiogroup" data-choice="urgency"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="binary-option" data-value="yes"&gt;Yes, time matters&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="binary-option" data-value="no"&gt;No, I have space&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="slider-container hidden animate-in delay-300" id="urgencySlider"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="label"&gt;How urgent is it?&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;input type="range" class="range-slider" min="1" max="10" value="5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div style="display: flex; justify-content: space-between; font-size: 0.875rem; color: var(--text-muted);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span&gt;Hours&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span&gt;Days&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span&gt;Weeks&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-primary" id="btnStep8" disabled&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;polyline points="9,18 15,12 9,6"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 09: FEELING --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="9"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="screen-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="label"&gt;Step 9 of 10&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="heading-xl animate-in"&gt;What's the core feeling?&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text animate-in delay-100"&gt;Select what resonates strongest in your body right now.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="choice-list animate-in delay-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="feeling" value="open" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Openness&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Curious, expansive, possibilities&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="feeling" value="heavy" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Heaviness&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Tired, weighed down, dense&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;label class="choice-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;input type="radio" name="feeling" value="activated" class="choice-input"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-indicator"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="choice-content"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-title"&gt;Activation&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="choice-description"&gt;Energetic, urgent, scattered&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-primary" id="btnStep9" disabled&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Continue</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- SCREEN 10: COMPLETION --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;section class="screen" data-step="10"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="screen-content" style="text-align: center;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="animate-in"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" style="margin-bottom: var(--space-md);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"&gt;&lt;/path&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;polyline points="22,4 12,14.01 9,11.01"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h1 class="heading-xl"&gt;Recognition complete&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="body-text"&gt;You've taken the first step toward clarity.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="animate-in delay-200" style="margin-top: var(--space-xl); padding: var(--space-md); background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="label" style="text-align: left; margin-bottom: var(--space-xs);"&gt;Summary&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div id="summary" style="text-align: left; font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6;"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="action-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button class="btn-primary" id="btnRestart" onclick="location.reload()"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Start New Session</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>/**</p>
+<p class="p1"><span class="Apple-converted-space">     </span>* COMPONENT ARCHITECTURE</p>
+<p class="p1"><span class="Apple-converted-space">     </span>*/</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>class Component {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>constructor(element) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.element = element;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this._listeners = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>on(event, handler) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.element.addEventListener(event, handler);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this._listeners.push({ event, handler });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>destroy() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this._listeners.forEach(({ event, handler }) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>this.element.removeEventListener(event, handler);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this._listeners = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>class ChoiceCard extends Component {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>constructor(cardElement) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>super(cardElement);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.input = this.element.querySelector('.choice-input');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.isSelected = false;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.element.addEventListener('click', (e) =&gt; this.handleClick(e));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>handleClick(e) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Don't prevent default - let the label check the input naturally</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// But we need to handle the selection logic regardless of where clicked</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.select();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.element.dispatchEvent(new CustomEvent('card:select', {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>bubbles: true,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>detail: { value: this.getValue(), card: this }<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>}));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>select() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (this.isSelected) return;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.isSelected = true;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.element.classList.add('selected');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (this.input) this.input.checked = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>deselect() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!this.isSelected) return;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.isSelected = false;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.element.classList.remove('selected');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (this.input) this.input.checked = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>getValue() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this.input ? this.input.value : null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>class ChoiceGroup extends Component {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>constructor(containerElement, options = {}) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>super(containerElement);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.cards = [];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.selectedCard = null;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.selectedValue = null;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.onChange = options.onChange || (() =&gt; {});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.initialize();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>initialize() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const cardElements = this.element.querySelectorAll('.choice-card');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cardElements.forEach((el) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const card = new ChoiceCard(el);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>this.cards.push(card);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>el.addEventListener('card:select', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>this.handleSelection(e.detail.card);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>handleSelection(selectedCard) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.cards.forEach(card =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (card !== selectedCard) card.deselect();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.selectedCard = selectedCard;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.selectedValue = selectedCard.getValue();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.onChange(this.selectedValue, selectedCard);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>getValue() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this.selectedValue;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>reset() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.cards.forEach(card =&gt; card.deselect());</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.selectedCard = null;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.selectedValue = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>class PrimaryButton extends Component {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>constructor(buttonElement, options = {}) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>super(buttonElement);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.isEnabled = !buttonElement.disabled;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.onClickCallback = options.onClick || (() =&gt; {});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.attachEvents();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>attachEvents() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.element.addEventListener('click', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!this.isEnabled) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>e.stopPropagation();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>this.onClickCallback(e);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>setEnabled(enabled) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.isEnabled = enabled;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.element.disabled = !enabled;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>setDisabled(disabled) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.setEnabled(!disabled);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>onClick(callback) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.onClickCallback = callback;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>class ScreenHeader extends Component {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>constructor(headerElement, options = {}) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>super(headerElement);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.stepLabel = this.element.querySelector('.label');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.title = this.element.querySelector('.heading-xl');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.guidance = this.element.querySelector('.body-text');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.currentStep = options.step || 1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.totalSteps = options.totalSteps || 10;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateStep(current, total) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.currentStep = current;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (total) this.totalSteps = total;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (this.stepLabel) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>this.stepLabel.textContent = `Step ${current} of ${this.totalSteps}`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>class BinaryChoice extends Component {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>constructor(containerElement, options = {}) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>super(containerElement);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.options = Array.from(this.element.querySelectorAll('.binary-option'));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.selectedValue = null;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.onChange = options.onChange || (() =&gt; {});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.initialize();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>initialize() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.options.forEach(option =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>option.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>this.select(option.dataset.value);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>select(value) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.selectedValue = value;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.options.forEach(option =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (option.dataset.value === value) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>option.classList.add('selected');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>option.classList.remove('selected');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>this.onChange(value);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>getValue() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return this.selectedValue;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/**</p>
+<p class="p1"><span class="Apple-converted-space">     </span>* APPLICATION STATE</p>
+<p class="p1"><span class="Apple-converted-space">     </span>*/</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const state = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentStep: 1,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>totalSteps: 10,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>data: {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>recognition_choice: null,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>detail_choice: null,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>intent: null,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>urgency: null,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>feeling: null,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>decision_area: null,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>decision_text: null,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>smallest_step: null</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const componentRegistry = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>screens: {}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function updateProgress() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const progress = (state.currentStep / state.totalSteps) * 100;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('progressBar').style.width = `${progress}%`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function goToStep(stepNumber) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (stepNumber &gt; state.totalSteps) return;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const currentScreen = document.querySelector(`[data-step="${state.currentStep}"]`);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const nextScreen = document.querySelector(`[data-step="${stepNumber}"]`);</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Apply conditional content for Screen 02</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (stepNumber === 2) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>applyScreen02VisibilityRules();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Populate Summary Screen (04)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (stepNumber === 4) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>populateScreen04Summary();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentScreen.classList.add('exiting');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentScreen.classList.remove('active');</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>currentScreen.classList.remove('exiting');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>nextScreen.classList.add('active');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>window.scrollTo({ top: 0, behavior: 'smooth' });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.currentStep = stepNumber;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>updateProgress();</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>nextScreen.querySelectorAll('.animate-in').forEach(el =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>el.style.animation = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">                </span>el.offsetHeight;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>el.style.animation = null;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}, 300);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function applyScreen02VisibilityRules() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const choice = state.data.recognition_choice;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Hide all content blocks first</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.querySelectorAll('.screen[data-step="2"] .conditional-content').forEach(block =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>block.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Show only the matching content block based on recognition_choice</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// FIX: Convert underscores to hyphens to match HTML IDs</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (choice) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const normalizedChoice = choice.replace(/_/g, '-');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const targetId = `content-${normalizedChoice}`;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const targetBlock = document.getElementById(targetId);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (targetBlock) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>targetBlock.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function populateScreen04Summary() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const formatValue = (val) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!val) return 'Not selected';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return val.replace(/_/g, ' ').replace(/\b\w/g, l =&gt; l.toUpperCase());</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('summary-recognition-choice').textContent = formatValue(state.data.recognition_choice);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('summary-detail-choice').textContent = formatValue(state.data.detail_choice);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function generateFinalSummary() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const summary = document.getElementById('summary');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const formatValue = (val) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!val) return 'Not specified';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return val.toString().replace(/_/g, ' ');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>summary.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="margin-bottom: var(--space-xs);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style="color: var(--text-muted);"&gt;Initial recognition:&lt;/span&gt; &lt;span style="color: var(--text-primary); text-transform: capitalize;"&gt;${formatValue(state.data.recognition_choice)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="margin-bottom: var(--space-xs);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style="color: var(--text-muted);"&gt;Chosen approach:&lt;/span&gt; &lt;span style="color: var(--text-primary); text-transform: capitalize;"&gt;${formatValue(state.data.detail_choice)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="margin-bottom: var(--space-xs);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style="color: var(--text-muted);"&gt;Decision:&lt;/span&gt; &lt;span style="color: var(--text-primary); text-transform: capitalize;"&gt;${formatValue(state.data.decision_area)}${state.data.decision_text ? ' - ' + state.data.decision_text : ''}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="margin-bottom: var(--space-xs);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style="color: var(--text-muted);"&gt;Smallest next step:&lt;/span&gt; &lt;span style="color: var(--text-primary); text-transform: capitalize;"&gt;${formatValue(state.data.smallest_step)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="margin-bottom: var(--space-xs);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style="color: var(--text-muted);"&gt;Intent:&lt;/span&gt; &lt;span style="color: var(--text-primary); text-transform: capitalize;"&gt;${formatValue(state.data.intent)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div style="margin-bottom: var(--space-xs);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style="color: var(--text-muted);"&gt;Urgency:&lt;/span&gt; &lt;span style="color: var(--text-primary); text-transform: capitalize;"&gt;${formatValue(state.data.urgency)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span style="color: var(--text-muted);"&gt;Core feeling:&lt;/span&gt; &lt;span style="color: var(--text-primary); text-transform: capitalize;"&gt;${formatValue(state.data.feeling)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/**</p>
+<p class="p1"><span class="Apple-converted-space">     </span>* SCREEN INITIALIZATION</p>
+<p class="p1"><span class="Apple-converted-space">     </span>*/</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen01() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const screen = document.querySelector('.screen[data-step="1"]');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 1, totalSteps: 10 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>state.data.recognition_choice = value;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>continueBtn.setEnabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep1'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick: () =&gt; { if (state.data.recognition_choice) goToStep(2); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}).setDisabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>componentRegistry.screens[1] = { header, choiceGroup, continueBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen02() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const screen = document.querySelector('.screen[data-step="2"]');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 2, totalSteps: 10 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep2'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick: () =&gt; goToStep(3)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>componentRegistry.screens[2] = { header, continueBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen03() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const screen = document.querySelector('.screen[data-step="3"]');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 3, totalSteps: 10 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>state.data.detail_choice = value;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>continueBtn.setEnabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep3'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick: () =&gt; { if (state.data.detail_choice) goToStep(4); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}).setDisabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>componentRegistry.screens[3] = { header, choiceGroup, continueBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen04() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const screen = document.querySelector('.screen[data-step="4"]');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 4, totalSteps: 10 });</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep4'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick: () =&gt; goToStep(5)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const finishBtn = new PrimaryButton(document.getElementById('btnFinishEarly'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick: () =&gt; goToStep(10)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>finishBtn.element.classList.remove('btn-primary');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>finishBtn.element.classList.add('btn-secondary');</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>componentRegistry.screens[4] = { header, continueBtn, finishBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen05NameDecision() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const screen = document.querySelector('.screen[data-step="5"]');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 5, totalSteps: 10 });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onChange: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>state.data.decision_area = value;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>maybeEnable();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const input = document.getElementById('decisionTextInput');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep5'), {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onClick: () =&gt; {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>state.data.decision_text = input.value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>goToStep(6);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}).setDisabled(true);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>function maybeEnable() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const hasArea = !!choiceGroup.getValue();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const hasText = input.value.trim().length &gt; 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>continueBtn.setEnabled(hasArea || hasText);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>input.addEventListener('input', maybeEnable);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>componentRegistry.screens[5] = { header, choiceGroup, continueBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen06MakeSmaller() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const screen = document.querySelector('.screen[data-step="6"]');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 6, totalSteps: 10 });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onChange: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>state.data.smallest_step = value;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>continueBtn.setEnabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep6'), {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onClick: () =&gt; goToStep(7)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}).setDisabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>componentRegistry.screens[6] = { header, choiceGroup, continueBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen07() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const screen = document.querySelector('.screen[data-step="7"]');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 7, totalSteps: 10 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>state.data.intent = value;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>continueBtn.setEnabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep7'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick: () =&gt; goToStep(8)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}).setDisabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>componentRegistry.screens[7] = { header, choiceGroup, continueBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen08() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const screen = document.querySelector('.screen[data-step="8"]');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 8, totalSteps: 10 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const binaryChoice = new BinaryChoice(screen.querySelector('.binary-choice'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>state.data.urgency = value;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const slider = document.getElementById('urgencySlider');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (value === 'yes') slider.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>else slider.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>continueBtn.setEnabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep8'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick: () =&gt; goToStep(9)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}).setDisabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>componentRegistry.screens[8] = { header, binaryChoice, continueBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen09() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const screen = document.querySelector('.screen[data-step="9"]');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 9, totalSteps: 10 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onChange: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>state.data.feeling = value;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>continueBtn.setEnabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const continueBtn = new PrimaryButton(document.getElementById('btnStep9'), {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>onClick: () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>goToStep(10);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>generateFinalSummary();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}).setDisabled(true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>componentRegistry.screens[9] = { header, choiceGroup, continueBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function initScreen10() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const restartBtn = new PrimaryButton(document.getElementById('btnRestart'));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>componentRegistry.screens[10] = { restartBtn };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Initialize all screens</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.addEventListener('DOMContentLoaded', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen01();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen02();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen03();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen04();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen05NameDecision();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen06MakeSmaller();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen07();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen08();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen09();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>initScreen10();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateProgress();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
