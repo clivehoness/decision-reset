@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Recognition Flow</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f11;
+            --bg-secondary: #1a1a1e;
+            --bg-tertiary: #232329;
+            --text-primary: #f5f5f0;
+            --text-secondary: #a0a0a0;
+            --text-muted: #6b6b6b;
+            --accent: #7c8b7a;
+            --accent-hover: #8a9a88;
+            --border: rgba(255, 255, 255, 0.06);
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 1.5rem;
+            --space-lg: 2.5rem;
+            --space-xl: 4rem;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --text-base: 1.0625rem;
+            --text-lg: 1.25rem;
+            --text-xl: 1.5rem;
+            --text-2xl: 1.875rem;
+            --leading-relaxed: 1.6;
+            --transition-fast: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+            --max-width: 480px;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+            --safe-top: env(safe-area-inset-top, 0px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 16px;
+            line-height: var(--leading-relaxed);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        .app {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: var(--bg-primary);
+        }
+
+        .screen-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(20px);
+            transition: opacity var(--transition-slow), 
+                        transform var(--transition-slow),
+                        visibility var(--transition-slow);
+            padding: var(--space-md);
+            padding-top: calc(var(--safe-top) + var(--space-lg));
+        }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            position: relative;
+        }
+
+        .screen.exiting {
+            transform: translateX(-20px);
+            opacity: 0;
+        }
+
+        .screen-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-bottom: var(--space-lg);
+        }
+
+        .heading-xl {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            margin-bottom: var(--space-md);
+            color: var(--text-primary);
+        }
+
+        .body-text {
+            font-size: var(--text-base);
+            color: var(--text-secondary);
+            line-height: var(--leading-relaxed);
+        }
+
+        .label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: var(--space-sm);
+            font-weight: 500;
+        }
+
+        /* Choice Card Component Styles */
+        .choice-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: var(--space-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .choice-card:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+
+        .choice-card:active {
+            transform: scale(0.99);
+        }
+
+        .choice-card.selected {
+            background: var(--bg-tertiary);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .choice-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .choice-indicator {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .choice-card.selected .choice-indicator {
+            border-color: var(--accent);
+            background: var(--accent);
+        }
+
+        .choice-indicator::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 50%;
+            opacity: 0;
+            transform: scale(0);
+            transition: all var(--transition-fast);
+        }
+
+        .choice-card.selected .choice-indicator::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .choice-content {
+            flex: 1;
+        }
+
+        .choice-title {
+            font-size: var(--text-lg);
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .choice-description {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            margin: var(--space-lg) 0;
+        }
+
+        /* Binary Choice Component Styles */
+        .binary-choice {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-sm);
+            background: var(--bg-secondary);
+            padding: 4px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin: var(--space-lg) 0;
+        }
+
+        .binary-option {
+            padding: var(--space-md);
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .binary-option.selected {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Primary Button Component Styles */
+        .btn-primary {
+            width: 100%;
+            padding: var(--space-md);
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 14px;
+            font-size: var(--text-lg);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Secondary Button Style */
+        .btn-secondary {
+            width: 100%;
+            padding: var(--space-md);
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            font-size: var(--text-base);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: var(--space-sm);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-color: var(--text-muted);
+        }
+
+        /* Screen Header Component Styles */
+        .screen-header {
+            margin-bottom: var(--space-md);
+        }
+
+        .action-footer {
+            padding: var(--space-md);
+            padding-bottom: calc(var(--space-md) + var(--safe-bottom));
+            background: linear-gradient(to top, var(--bg-primary) 80%, transparent);
+            margin-top: auto;
+            position: sticky;
+            bottom: 0;
+        }
+
+        /* Summary Card Component */
+        .summary-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: var(--space-lg);
+            margin: var(--space-lg) 0;
+        }
+
+        .summary-item {
+            margin-bottom: var(--space-md);
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: var(--space-xs);
+            font-weight: 600;
+        }
+
+        .summary-value {
+            font-size: var(--text-lg);
+            color: var(--text-primary);
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        /* Info Card for Details Screen */
+        .info-card {
+            margin-top: var(--space-lg);
+            padding: var(--space-md);
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .info-card p {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Slider Component Styles */
+        .slider-container {
+            margin: var(--space-xl) 0;
+        }
+
+        .range-slider {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+            margin: var(--space-lg) 0;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            transition: transform var(--transition-fast);
+        }
+
+        .range-slider::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+        }
+
+        .progress-bar {
+            height: 2px;
+            background: var(--bg-tertiary);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width var(--transition-slow);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+        }
+
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressBar"></div>
+    </div>
+
+    <div class="screen-container" id="screenContainer">
+        
+        <!-- SCREEN 01: RECOGNITION -->
+        <section class="screen active" data-step="1">
+            <div class="screen-content">
+                <div class="screen-header">
+                    <div class="label">Step 1 of 10</div>
+                    <h1 class="heading-xl animate-in">Recognition</h1>
+                    <p class="body-text animate-in delay-100">Take a moment to notice your current inner state. What best describes how you feel right now?</p>
+                </div>
+                
+                <div class="choice-list animate-in delay-200" role="radiogroup" aria-label="Current state recognition">
+                    <label class="choice-card" data-value="mental_clutter">
+                        <input type="radio" name="recognition_state" value="mental_clutter" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Mental clutter</div>
+                            <div class="choice-description">Racing thoughts, scattered focus, or information overload</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card" data-value="physical_tension">
+                        <input type="radio" name="recognition_state" value="physical_tension" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Physical tension</div>
+                            <div class="choice-description">Tightness, restlessness, or discomfort in the body</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card" data-value="emotional_fog">
+                        <input type="radio" name="recognition_state" value="emotional_fog" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Emotional fog</div>
+                            <div class="choice-description">Uncertainty, numbness, or difficulty identifying feelings</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card" data-value="relative_clarity">
+                        <input type="radio" name="recognition_state" value="relative_clarity" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Relative clarity</div>
+                            <div class="choice-description">Calm, grounded, or open to insight</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="action-footer">
+                <button class="btn-primary" id="btnStep1" disabled>
+                    Continue
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 02: DETAILS -->
+        <section class="screen" data-step="2">
+            <div class="screen-content">
+                <div class="screen-header">
+                    <div class="label">Step 2 of 10</div>
+                    <h1 class="heading-xl animate-in">Details</h1>
+                </div>
+                
+                <!-- Content for Mental Clutter -->
+                <div id="content-mental-clutter" class="conditional-content animate-in delay-100 hidden">
+                    <p class="body-text">Your mind is carrying multiple competing priorities. Thoughts may be circling without resolution, creating a sense of mental congestion.</p>
+                    <div class="info-card">
+                        <div class="label" style="margin-bottom: var(--space-xs);">Mental Clutter Response</div>
+                        <p>When the mind is cluttered, it's often trying to solve too many problems simultaneously. This state benefits from externalization—getting thoughts out of your head and into a concrete format where they can be objectively reviewed.</p>
+                    </div>
+                </div>
+
+                <!-- Content for Physical Tension -->
+                <div id="content-physical-tension" class="conditional-content animate-in delay-100 hidden">
+                    <p class="body-text">Your body is signaling stress through physical sensations. This somatic awareness is valuable data about your current capacity.</p>
+                    <div class="info-card">
+                        <div class="label" style="margin-bottom: var(--space-xs);">Physical Tension Response</div>
+                        <p>Physical tension often precedes mental burnout. Your body is requesting attention and care. Before making decisions, consider whether your physical state supports the energy required for the outcomes you're considering.</p>
+                    </div>
+                </div>
+
+                <!-- Content for Emotional Fog -->
+                <div id="content-emotional-fog" class="conditional-content animate-in delay-100 hidden">
+                    <p class="body-text">Your emotional landscape is currently obscured. This is often a protective response or a sign of needed restoration.</p>
+                    <div class="info-card">
+                        <div class="label" style="margin-bottom: var(--space-xs);">Emotional Fog Response</div>
+                        <p>Emotional clarity cannot be forced. The fog may be indicating that you're avoiding a truth, or simply that you're depleted. Either way, gentleness is required here—pushing through fog often leads to regrettable decisions.</p>
+                    </div>
+                </div>
+
+                <!-- Content for Relative Clarity -->
+                <div id="content-relative-clarity" class="conditional-content animate-in delay-100 hidden">
+                    <p class="body-text">You have adequate inner space to proceed with discernment. This grounded state supports clear decision-making.</p>
+                    <div class="info-card">
+                        <div class="label" style="margin-bottom: var(--space-xs);">Clarity Response</div>
+                        <p>Clarity doesn't guarantee easy answers, but it provides a stable foundation from which to evaluate options. Use this state to name your priorities explicitly, knowing you're seeing the situation with minimal distortion.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-footer">
+                <button class="btn-primary" id="btnStep2">
+                    Continue
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 03: CHOICE -->
+        <section class="screen" data-step="3">
+            <div class="screen-content">
+                <div class="screen-header">
+                    <div class="label">Step 3 of 10</div>
+                    <h1 class="heading-xl animate-in">Choice</h1>
+                    <p class="body-text animate-in delay-100">Based on what you've noticed, which approach feels most appropriate right now?</p>
+                </div>
+                
+                <div class="choice-list animate-in delay-200" role="radiogroup" aria-label="Detail choice selection">
+                    <label class="choice-card" data-value="action">
+                        <input type="radio" name="detail_selection" value="action" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Take action</div>
+                            <div class="choice-description">Move forward with a specific step or decision</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card" data-value="reflect">
+                        <input type="radio" name="detail_selection" value="reflect" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Reflect deeper</div>
+                            <div class="choice-description">Spend more time understanding the situation</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card" data-value="rest">
+                        <input type="radio" name="detail_selection" value="rest" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Rest and restore</div>
+                            <div class="choice-description">Step back and allow recovery before proceeding</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="action-footer">
+                <button class="btn-primary" id="btnStep3" disabled>
+                    Continue
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 04: SUMMARY -->
+        <section class="screen" data-step="4">
+            <div class="screen-content">
+                <div class="screen-header">
+                    <div class="label">Step 4 of 10</div>
+                    <h1 class="heading-xl animate-in">Summary</h1>
+                    <p class="body-text animate-in delay-100">Review your path before proceeding.</p>
+                </div>
+                
+                <div class="summary-card animate-in delay-200">
+                    <div class="summary-item">
+                        <div class="summary-label">Initial State</div>
+                        <div class="summary-value" id="summary-recognition-choice">Not selected</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Chosen Approach</div>
+                        <div class="summary-value" id="summary-detail-choice">Not selected</div>
+                    </div>
+                </div>
+                
+                <p class="body-text animate-in delay-300" style="text-align: center; font-size: 0.9375rem; color: var(--text-muted); margin-top: var(--space-md);">
+                    You can proceed to explore more details, or finish here.
+                </p>
+            </div>
+
+            <div class="action-footer">
+                <button class="btn-primary" id="btnStep4">
+                    Continue
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
+                </button>
+                <button class="btn-secondary" id="btnFinishEarly">
+                    Finish
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 05: NAME DECISION -->
+        <section class="screen" data-step="5">
+          <div class="screen-content">
+            <div class="screen-header">
+              <div class="label">Step 5 of 10</div>
+              <h1 class="heading-xl animate-in">Name the decision</h1>
+              <p class="body-text animate-in delay-100">
+                What's the one thing you're stuck on right now?
+              </p>
+            </div>
+
+            <div class="choice-list animate-in delay-200" role="radiogroup" aria-label="Decision area">
+              <label class="choice-card">
+                <input type="radio" name="decision_area" value="work" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Work</div>
+                  <div class="choice-description">Projects, career moves, or responsibilities</div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="decision_area" value="money" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Money</div>
+                  <div class="choice-description">Income, spending, or financial choices</div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="decision_area" value="relationships" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Relationships</div>
+                  <div class="choice-description">People, conversations, or boundaries</div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="decision_area" value="health" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Health</div>
+                  <div class="choice-description">Body, energy, or habits</div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="decision_area" value="other" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Something else</div>
+                  <div class="choice-description">Anything that doesn't fit the above</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="info-card animate-in delay-300">
+              <div class="label" style="margin-bottom: var(--space-xs);">In your own words</div>
+              <p class="body-text" style="margin-bottom: var(--space-sm);">
+                Write one simple sentence that describes the decision or situation.
+              </p>
+              <input
+                id="decisionTextInput"
+                type="text"
+                maxlength="120"
+                placeholder="The thing I'm stuck on is…"
+                style="width: 100%; padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.9375rem;"
+              />
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn-primary" id="btnStep5" disabled>
+              Continue
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9,18 15,12 9,6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- SCREEN 06: MAKE IT SMALLER -->
+        <section class="screen" data-step="6">
+          <div class="screen-content">
+            <div class="screen-header">
+              <div class="label">Step 6 of 10</div>
+              <h1 class="heading-xl animate-in">Make it smaller</h1>
+              <p class="body-text animate-in delay-100">
+                You don't have to solve everything today. What's the smallest useful step right now?
+              </p>
+            </div>
+
+            <div class="choice-list animate-in delay-200" role="radiogroup" aria-label="Smallest next step">
+              <label class="choice-card">
+                <input type="radio" name="smallest_step" value="decide_later" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Decide later, on purpose</div>
+                  <div class="choice-description">Give yourself permission to revisit this at a clear time.</div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="smallest_step" value="gather_info" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Gather one piece of information</div>
+                  <div class="choice-description">Find one fact, perspective, or detail that would help.</div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="smallest_step" value="five_minute_action" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Take a 5-minute action</div>
+                  <div class="choice-description">Do a tiny version of what you're considering.</div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="smallest_step" value="ask_for_input" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Ask for input or support</div>
+                  <div class="choice-description">Involve someone you trust.</div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="smallest_step" value="let_go" class="choice-input">
+                <div class="choice-indicator"></div>
+                <div class="choice-content">
+                  <div class="choice-title">Let this go for now</div>
+                  <div class="choice-description">Consciously step away without forcing a resolution.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button class="btn-primary" id="btnStep6" disabled>
+              Continue
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9,18 15,12 9,6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- SCREEN 07: INTENT -->
+        <section class="screen" data-step="7">
+            <div class="screen-content">
+                <div class="screen-header">
+                    <div class="label">Step 7 of 10</div>
+                    <h1 class="heading-xl animate-in">What brings you here today?</h1>
+                    <p class="body-text animate-in delay-100">Take a moment to notice your current state.</p>
+                </div>
+                
+                <div class="choice-list animate-in delay-200" role="radiogroup">
+                    <label class="choice-card">
+                        <input type="radio" name="intent" value="clarity" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Seeking clarity</div>
+                            <div class="choice-description">I need to understand my situation better</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="radio" name="intent" value="decision" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Making a decision</div>
+                            <div class="choice-description">I'm facing a specific choice</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="radio" name="intent" value="pause" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Simply pausing</div>
+                            <div class="choice-description">I want to check in with myself</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="action-footer">
+                <button class="btn-primary" id="btnStep7" disabled>
+                    Continue
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 08: URGENCY -->
+        <section class="screen" data-step="8">
+            <div class="screen-content">
+                <div class="screen-header">
+                    <div class="label">Step 8 of 10</div>
+                    <h1 class="heading-xl animate-in">Is this urgent?</h1>
+                    <p class="body-text animate-in delay-100">Notice if there's a time pressure causing tension.</p>
+                </div>
+
+                <div class="binary-choice animate-in delay-200" role="radiogroup" data-choice="urgency">
+                    <div class="binary-option" data-value="yes">Yes, time matters</div>
+                    <div class="binary-option" data-value="no">No, I have space</div>
+                </div>
+
+                <div class="slider-container hidden animate-in delay-300" id="urgencySlider">
+                    <label class="label">How urgent is it?</label>
+                    <input type="range" class="range-slider" min="1" max="10" value="5">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.875rem; color: var(--text-muted);">
+                        <span>Hours</span>
+                        <span>Days</span>
+                        <span>Weeks</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button class="btn-primary" id="btnStep8" disabled>
+                    Continue
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9,18 15,12 9,6"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 09: FEELING -->
+        <section class="screen" data-step="9">
+            <div class="screen-content">
+                <div class="screen-header">
+                    <div class="label">Step 9 of 10</div>
+                    <h1 class="heading-xl animate-in">What's the core feeling?</h1>
+                    <p class="body-text animate-in delay-100">Select what resonates strongest in your body right now.</p>
+                </div>
+
+                <div class="choice-list animate-in delay-200">
+                    <label class="choice-card">
+                        <input type="radio" name="feeling" value="open" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Openness</div>
+                            <div class="choice-description">Curious, expansive, possibilities</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="radio" name="feeling" value="heavy" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Heaviness</div>
+                            <div class="choice-description">Tired, weighed down, dense</div>
+                        </div>
+                    </label>
+
+                    <label class="choice-card">
+                        <input type="radio" name="feeling" value="activated" class="choice-input">
+                        <div class="choice-indicator"></div>
+                        <div class="choice-content">
+                            <div class="choice-title">Activation</div>
+                            <div class="choice-description">Energetic, urgent, scattered</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button class="btn-primary" id="btnStep9" disabled>
+                    Continue
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 10: COMPLETION -->
+        <section class="screen" data-step="10">
+            <div class="screen-content" style="text-align: center;">
+                <div class="animate-in">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" style="margin-bottom: var(--space-md);">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22,4 12,14.01 9,11.01"></polyline>
+                    </svg>
+                    <h1 class="heading-xl">Recognition complete</h1>
+                    <p class="body-text">You've taken the first step toward clarity.</p>
+                </div>
+                
+                <div class="animate-in delay-200" style="margin-top: var(--space-xl); padding: var(--space-md); background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border);">
+                    <div class="label" style="text-align: left; margin-bottom: var(--space-xs);">Summary</div>
+                    <div id="summary" style="text-align: left; font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6;"></div>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button class="btn-primary" id="btnRestart" onclick="location.reload()">
+                    Start New Session
+                </button>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script>
+    /**
+     * COMPONENT ARCHITECTURE
+     */
+
+    class Component {
+        constructor(element) {
+            this.element = element;
+            this._listeners = [];
+        }
+
+        on(event, handler) {
+            this.element.addEventListener(event, handler);
+            this._listeners.push({ event, handler });
+            return this;
+        }
+
+        destroy() {
+            this._listeners.forEach(({ event, handler }) => {
+                this.element.removeEventListener(event, handler);
+            });
+            this._listeners = [];
+        }
+    }
+
+    class ChoiceCard extends Component {
+        constructor(cardElement) {
+            super(cardElement);
+            this.input = this.element.querySelector('.choice-input');
+            this.isSelected = false;
+            this.element.addEventListener('click', (e) => this.handleClick(e));
+        }
+
+        handleClick(e) {
+            // Don't prevent default - let the label check the input naturally
+            // But we need to handle the selection logic regardless of where clicked
+            this.select();
+            this.element.dispatchEvent(new CustomEvent('card:select', { 
+                bubbles: true, 
+                detail: { value: this.getValue(), card: this } 
+            }));
+        }
+
+        select() {
+            if (this.isSelected) return;
+            this.isSelected = true;
+            this.element.classList.add('selected');
+            if (this.input) this.input.checked = true;
+        }
+
+        deselect() {
+            if (!this.isSelected) return;
+            this.isSelected = false;
+            this.element.classList.remove('selected');
+            if (this.input) this.input.checked = false;
+        }
+
+        getValue() {
+            return this.input ? this.input.value : null;
+        }
+    }
+
+    class ChoiceGroup extends Component {
+        constructor(containerElement, options = {}) {
+            super(containerElement);
+            this.cards = [];
+            this.selectedCard = null;
+            this.selectedValue = null;
+            this.onChange = options.onChange || (() => {});
+            this.initialize();
+        }
+
+        initialize() {
+            const cardElements = this.element.querySelectorAll('.choice-card');
+            cardElements.forEach((el) => {
+                const card = new ChoiceCard(el);
+                this.cards.push(card);
+                el.addEventListener('card:select', (e) => {
+                    this.handleSelection(e.detail.card);
+                });
+            });
+        }
+
+        handleSelection(selectedCard) {
+            this.cards.forEach(card => {
+                if (card !== selectedCard) card.deselect();
+            });
+            this.selectedCard = selectedCard;
+            this.selectedValue = selectedCard.getValue();
+            this.onChange(this.selectedValue, selectedCard);
+        }
+
+        getValue() {
+            return this.selectedValue;
+        }
+
+        reset() {
+            this.cards.forEach(card => card.deselect());
+            this.selectedCard = null;
+            this.selectedValue = null;
+        }
+    }
+
+    class PrimaryButton extends Component {
+        constructor(buttonElement, options = {}) {
+            super(buttonElement);
+            this.isEnabled = !buttonElement.disabled;
+            this.onClickCallback = options.onClick || (() => {});
+            this.attachEvents();
+        }
+
+        attachEvents() {
+            this.element.addEventListener('click', (e) => {
+                if (!this.isEnabled) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+                this.onClickCallback(e);
+            });
+        }
+
+        setEnabled(enabled) {
+            this.isEnabled = enabled;
+            this.element.disabled = !enabled;
+            return this;
+        }
+
+        setDisabled(disabled) {
+            this.setEnabled(!disabled);
+            return this;
+        }
+
+        onClick(callback) {
+            this.onClickCallback = callback;
+            return this;
+        }
+    }
+
+    class ScreenHeader extends Component {
+        constructor(headerElement, options = {}) {
+            super(headerElement);
+            this.stepLabel = this.element.querySelector('.label');
+            this.title = this.element.querySelector('.heading-xl');
+            this.guidance = this.element.querySelector('.body-text');
+            this.currentStep = options.step || 1;
+            this.totalSteps = options.totalSteps || 10;
+        }
+
+        updateStep(current, total) {
+            this.currentStep = current;
+            if (total) this.totalSteps = total;
+            if (this.stepLabel) {
+                this.stepLabel.textContent = `Step ${current} of ${this.totalSteps}`;
+            }
+            return this;
+        }
+    }
+
+    class BinaryChoice extends Component {
+        constructor(containerElement, options = {}) {
+            super(containerElement);
+            this.options = Array.from(this.element.querySelectorAll('.binary-option'));
+            this.selectedValue = null;
+            this.onChange = options.onChange || (() => {});
+            this.initialize();
+        }
+
+        initialize() {
+            this.options.forEach(option => {
+                option.addEventListener('click', () => {
+                    this.select(option.dataset.value);
+                });
+            });
+        }
+
+        select(value) {
+            this.selectedValue = value;
+            this.options.forEach(option => {
+                if (option.dataset.value === value) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+            this.onChange(value);
+            return this;
+        }
+
+        getValue() {
+            return this.selectedValue;
+        }
+    }
+
+    /**
+     * APPLICATION STATE
+     */
+    const state = {
+        currentStep: 1,
+        totalSteps: 10,
+        data: {
+            recognition_choice: null,
+            detail_choice: null,
+            intent: null,
+            urgency: null,
+            feeling: null,
+            decision_area: null,
+            decision_text: null,
+            smallest_step: null
+        }
+    };
+
+    const componentRegistry = {
+        screens: {}
+    };
+
+    function updateProgress() {
+        const progress = (state.currentStep / state.totalSteps) * 100;
+        document.getElementById('progressBar').style.width = `${progress}%`;
+    }
+
+    function goToStep(stepNumber) {
+        if (stepNumber > state.totalSteps) return;
+        
+        const currentScreen = document.querySelector(`[data-step="${state.currentStep}"]`);
+        const nextScreen = document.querySelector(`[data-step="${stepNumber}"]`);
+        
+        // Apply conditional content for Screen 02
+        if (stepNumber === 2) {
+            applyScreen02VisibilityRules();
+        }
+        
+        // Populate Summary Screen (04)
+        if (stepNumber === 4) {
+            populateScreen04Summary();
+        }
+        
+        currentScreen.classList.add('exiting');
+        currentScreen.classList.remove('active');
+        
+        setTimeout(() => {
+            currentScreen.classList.remove('exiting');
+            nextScreen.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            state.currentStep = stepNumber;
+            updateProgress();
+            
+            nextScreen.querySelectorAll('.animate-in').forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; 
+                el.style.animation = null;
+            });
+        }, 300);
+    }
+
+    function applyScreen02VisibilityRules() {
+        const choice = state.data.recognition_choice;
+        
+        // Hide all content blocks first
+        document.querySelectorAll('.screen[data-step="2"] .conditional-content').forEach(block => {
+            block.classList.add('hidden');
+        });
+        
+        // Show only the matching content block based on recognition_choice
+        // FIX: Convert underscores to hyphens to match HTML IDs
+        if (choice) {
+            const normalizedChoice = choice.replace(/_/g, '-');
+            const targetId = `content-${normalizedChoice}`;
+            const targetBlock = document.getElementById(targetId);
+            if (targetBlock) {
+                targetBlock.classList.remove('hidden');
+            }
+        }
+    }
+
+    function populateScreen04Summary() {
+        const formatValue = (val) => {
+            if (!val) return 'Not selected';
+            return val.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        };
+        
+        document.getElementById('summary-recognition-choice').textContent = formatValue(state.data.recognition_choice);
+        document.getElementById('summary-detail-choice').textContent = formatValue(state.data.detail_choice);
+    }
+
+    function generateFinalSummary() {
+        const summary = document.getElementById('summary');
+        const formatValue = (val) => {
+            if (!val) return 'Not specified';
+            return val.toString().replace(/_/g, ' ');
+        };
+        
+        summary.innerHTML = `
+            <div style="margin-bottom: var(--space-xs);">
+                <span style="color: var(--text-muted);">Initial recognition:</span> <span style="color: var(--text-primary); text-transform: capitalize;">${formatValue(state.data.recognition_choice)}</span>
+            </div>
+            <div style="margin-bottom: var(--space-xs);">
+                <span style="color: var(--text-muted);">Chosen approach:</span> <span style="color: var(--text-primary); text-transform: capitalize;">${formatValue(state.data.detail_choice)}</span>
+            </div>
+            <div style="margin-bottom: var(--space-xs);">
+                <span style="color: var(--text-muted);">Decision:</span> <span style="color: var(--text-primary); text-transform: capitalize;">${formatValue(state.data.decision_area)}${state.data.decision_text ? ' - ' + state.data.decision_text : ''}</span>
+            </div>
+            <div style="margin-bottom: var(--space-xs);">
+                <span style="color: var(--text-muted);">Smallest next step:</span> <span style="color: var(--text-primary); text-transform: capitalize;">${formatValue(state.data.smallest_step)}</span>
+            </div>
+            <div style="margin-bottom: var(--space-xs);">
+                <span style="color: var(--text-muted);">Intent:</span> <span style="color: var(--text-primary); text-transform: capitalize;">${formatValue(state.data.intent)}</span>
+            </div>
+            <div style="margin-bottom: var(--space-xs);">
+                <span style="color: var(--text-muted);">Urgency:</span> <span style="color: var(--text-primary); text-transform: capitalize;">${formatValue(state.data.urgency)}</span>
+            </div>
+            <div>
+                <span style="color: var(--text-muted);">Core feeling:</span> <span style="color: var(--text-primary); text-transform: capitalize;">${formatValue(state.data.feeling)}</span>
+            </div>
+        `;
+    }
+
+    /**
+     * SCREEN INITIALIZATION
+     */
+
+    function initScreen01() {
+        const screen = document.querySelector('.screen[data-step="1"]');
+        const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 1, totalSteps: 10 });
+        const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {
+            onChange: (value) => {
+                state.data.recognition_choice = value;
+                continueBtn.setEnabled(true);
+            }
+        });
+        const continueBtn = new PrimaryButton(document.getElementById('btnStep1'), {
+            onClick: () => { if (state.data.recognition_choice) goToStep(2); }
+        }).setDisabled(true);
+        componentRegistry.screens[1] = { header, choiceGroup, continueBtn };
+    }
+
+    function initScreen02() {
+        const screen = document.querySelector('.screen[data-step="2"]');
+        const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 2, totalSteps: 10 });
+        const continueBtn = new PrimaryButton(document.getElementById('btnStep2'), {
+            onClick: () => goToStep(3)
+        });
+        componentRegistry.screens[2] = { header, continueBtn };
+    }
+
+    function initScreen03() {
+        const screen = document.querySelector('.screen[data-step="3"]');
+        const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 3, totalSteps: 10 });
+        const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {
+            onChange: (value) => {
+                state.data.detail_choice = value;
+                continueBtn.setEnabled(true);
+            }
+        });
+        const continueBtn = new PrimaryButton(document.getElementById('btnStep3'), {
+            onClick: () => { if (state.data.detail_choice) goToStep(4); }
+        }).setDisabled(true);
+        componentRegistry.screens[3] = { header, choiceGroup, continueBtn };
+    }
+
+    function initScreen04() {
+        const screen = document.querySelector('.screen[data-step="4"]');
+        const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 4, totalSteps: 10 });
+        
+        const continueBtn = new PrimaryButton(document.getElementById('btnStep4'), {
+            onClick: () => goToStep(5)
+        });
+        
+        const finishBtn = new PrimaryButton(document.getElementById('btnFinishEarly'), {
+            onClick: () => goToStep(10)
+        });
+        finishBtn.element.classList.remove('btn-primary');
+        finishBtn.element.classList.add('btn-secondary');
+        
+        componentRegistry.screens[4] = { header, continueBtn, finishBtn };
+    }
+
+    function initScreen05NameDecision() {
+      const screen = document.querySelector('.screen[data-step="5"]');
+      const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 5, totalSteps: 10 });
+
+      const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {
+        onChange: (value) => {
+          state.data.decision_area = value;
+          maybeEnable();
+        }
+      });
+
+      const input = document.getElementById('decisionTextInput');
+      const continueBtn = new PrimaryButton(document.getElementById('btnStep5'), {
+        onClick: () => { 
+          state.data.decision_text = input.value.trim();
+          goToStep(6);
+        }
+      }).setDisabled(true);
+
+      function maybeEnable() {
+        const hasArea = !!choiceGroup.getValue();
+        const hasText = input.value.trim().length > 0;
+        continueBtn.setEnabled(hasArea || hasText);
+      }
+
+      input.addEventListener('input', maybeEnable);
+      componentRegistry.screens[5] = { header, choiceGroup, continueBtn };
+    }
+
+    function initScreen06MakeSmaller() {
+      const screen = document.querySelector('.screen[data-step="6"]');
+      const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 6, totalSteps: 10 });
+      const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {
+        onChange: (value) => {
+          state.data.smallest_step = value;
+          continueBtn.setEnabled(true);
+        }
+      });
+      const continueBtn = new PrimaryButton(document.getElementById('btnStep6'), {
+        onClick: () => goToStep(7)
+      }).setDisabled(true);
+      componentRegistry.screens[6] = { header, choiceGroup, continueBtn };
+    }
+
+    function initScreen07() {
+        const screen = document.querySelector('.screen[data-step="7"]');
+        const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 7, totalSteps: 10 });
+        const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {
+            onChange: (value) => {
+                state.data.intent = value;
+                continueBtn.setEnabled(true);
+            }
+        });
+        const continueBtn = new PrimaryButton(document.getElementById('btnStep7'), {
+            onClick: () => goToStep(8)
+        }).setDisabled(true);
+        componentRegistry.screens[7] = { header, choiceGroup, continueBtn };
+    }
+
+    function initScreen08() {
+        const screen = document.querySelector('.screen[data-step="8"]');
+        const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 8, totalSteps: 10 });
+        const binaryChoice = new BinaryChoice(screen.querySelector('.binary-choice'), {
+            onChange: (value) => {
+                state.data.urgency = value;
+                const slider = document.getElementById('urgencySlider');
+                if (value === 'yes') slider.classList.remove('hidden');
+                else slider.classList.add('hidden');
+                continueBtn.setEnabled(true);
+            }
+        });
+        const continueBtn = new PrimaryButton(document.getElementById('btnStep8'), {
+            onClick: () => goToStep(9)
+        }).setDisabled(true);
+        componentRegistry.screens[8] = { header, binaryChoice, continueBtn };
+    }
+
+    function initScreen09() {
+        const screen = document.querySelector('.screen[data-step="9"]');
+        const header = new ScreenHeader(screen.querySelector('.screen-header'), { step: 9, totalSteps: 10 });
+        const choiceGroup = new ChoiceGroup(screen.querySelector('.choice-list'), {
+            onChange: (value) => {
+                state.data.feeling = value;
+                continueBtn.setEnabled(true);
+            }
+        });
+        const continueBtn = new PrimaryButton(document.getElementById('btnStep9'), {
+            onClick: () => {
+                goToStep(10);
+                generateFinalSummary();
+            }
+        }).setDisabled(true);
+        componentRegistry.screens[9] = { header, choiceGroup, continueBtn };
+    }
+
+    function initScreen10() {
+        const restartBtn = new PrimaryButton(document.getElementById('btnRestart'));
+        componentRegistry.screens[10] = { restartBtn };
+    }
+
+    // Initialize all screens
+    document.addEventListener('DOMContentLoaded', () => {
+        initScreen01();
+        initScreen02();
+        initScreen03();
+        initScreen04();
+        initScreen05NameDecision();
+        initScreen06MakeSmaller();
+        initScreen07();
+        initScreen08();
+        initScreen09();
+        initScreen10();
+        updateProgress();
+    });
+</script>
+
+</body>
+</html>
